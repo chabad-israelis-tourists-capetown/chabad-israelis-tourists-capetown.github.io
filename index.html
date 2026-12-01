@@ -77,7 +77,28 @@ button{font-family:inherit;border:none;background:none;padding:0;cursor:pointer}
 <button class="other" id="other">סכום אחר</button>
 <p class="foot">הרבי מליובאוויטש עודד לתת צדקה בכל יום, אפילו מטבע קטן. התשלום מתבצע בדף מאובטח, רק לאחר אישורכם. הסכום שבחרתם מוצג להמחשה; את הסכום הסופי תאשרו בדף התשלום.</p><p class="cred">תמונות: בנק ישראל, Wikimedia Commons (CC BY-SA 4.0) · להמחשה בלבד</p>
 <script>
-var LINK="https://pub.chabadisrael.co.il/campaign-donation/%D7%91%D7%99%D7%AA%20%D7%97%D7%91%D7%B4%D7%93%20%D7%A7%D7%99%D7%99%D7%A4%D7%98%D7%90%D7%95%D7%9F%20%D7%9C%D7%99%D7%A9%D7%A8%D7%90%D7%9C%D7%99%D7%9D%20%D7%95%D7%9E%D7%98%D7%99%D7%99%D7%9C%D7%99%D7%9D",total=0,sum=document.getElementById('sum'),go=document.getElementById('go'),box=document.getElementById('box');
-document.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){total+=+b.dataset.v;sum.textContent="₪"+total;go.style.display="block";box.classList.remove('drop');void box.offsetWidth;box.classList.add('drop')}});
+var LINK="https://pub.chabadisrael.co.il/campaign-donation/%D7%91%D7%99%D7%AA%20%D7%97%D7%91%D7%B4%D7%93%20%D7%A7%D7%99%D7%99%D7%A4%D7%98%D7%90%D7%95%D7%9F%20%D7%9C%D7%99%D7%A9%D7%A8%D7%90%D7%9C%D7%99%D7%9D%20%D7%95%D7%9E%D7%98%D7%99%D7%99%D7%9C%D7%99%D7%9D",total=0,sum=document.getElementById('sum'),go=document.getElementById('go'),box=document.getElementById('box'),svg=box.querySelector('svg');
+function slot(){var r=svg.getBoundingClientRect();return {x:r.left+r.width*130/260,y:r.top+r.height*37/320}}
+function bump(v){total+=v;sum.textContent="₪"+total;go.style.display="block";box.classList.remove('drop');void box.offsetWidth;box.classList.add('drop')}
+function ghost(el,r){var g=el.cloneNode(true);g.removeAttribute('data-v');g.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;margin:0;z-index:99;pointer-events:none;transition:none;will-change:transform,opacity;';document.body.appendChild(g);return g}
+function fly(g,r,v){var s=slot(),dx=s.x-(r.left+r.width/2),dy=s.y-(r.top+r.height/2);
+ g.style.transition='transform .75s cubic-bezier(.5,-.2,.6,1), opacity .75s ease-in';
+ requestAnimationFrame(function(){g.style.transform='translate('+dx+'px,'+dy+'px) scale(.25) rotate(25deg)';g.style.opacity='.15'});
+ setTimeout(function(){g.remove();bump(v)},720)}
+document.querySelectorAll('[data-v]').forEach(function(b){
+ var v=+b.dataset.v,sx,sy,g,r,moved,id;
+ b.style.touchAction='none';
+ b.addEventListener('pointerdown',function(e){id=e.pointerId;b.setPointerCapture(id);sx=e.clientX;sy=e.clientY;r=b.getBoundingClientRect();g=null;moved=false});
+ b.addEventListener('pointermove',function(e){if(id!==e.pointerId||sx===undefined)return;var dx=e.clientX-sx,dy=e.clientY-sy;
+  if(!moved&&Math.hypot(dx,dy)>8){moved=true;g=ghost(b,r);b.style.opacity='.35'}
+  if(moved)g.style.transform='translate('+dx+'px,'+dy+'px) scale(1.08)'});
+ function end(e){if(id!==e.pointerId||sx===undefined)return;sx=undefined;b.style.opacity='';
+  if(!moved){var gg=ghost(b,r);fly(gg,r,v);return}
+  var br=box.getBoundingClientRect(),over=e.clientX>br.left&&e.clientX<br.right&&e.clientY>br.top-20&&e.clientY<br.bottom;
+  var cur=g.getBoundingClientRect(),cr={left:cur.left,top:cur.top,width:cur.width,height:cur.height};
+  if(over){g.style.transform='';g.style.left=cr.left+'px';g.style.top=cr.top+'px';fly(g,cr,v)}
+  else{g.style.transition='transform .3s';g.style.transform='';setTimeout(function(){g.remove()},300)}}
+ b.addEventListener('pointerup',end);b.addEventListener('pointercancel',function(e){if(g)g.remove();sx=undefined;b.style.opacity=''});
+});
 go.onclick=function(){location.href=LINK};document.getElementById('other').onclick=function(){location.href=LINK};
 </script></body></html>
