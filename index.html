@@ -94,13 +94,15 @@ function fly(g,r,v){var s=slot(),dx=s.x-(r.left+r.width/2),dy=s.y-(r.top+r.heigh
 // --- hand the chosen amount to the payment page ---
 var frame=null,loadedAt=0,sheet=document.getElementById('sheet');
 function ensureFrame(){if(!HE||frame)return;frame=document.getElementById('payf');frame.onload=function(){loadedAt=Date.now()};frame.src=LINK}
-function postAmount(v){ // v>0: fixed amount; 0: open amount
- var msg=v>0?{type:'myop-donation-buttons-click',amount:v,name:'',description:''}:{type:'myop-button-click',buttonId:'button-action-donate',openAmount:true};
+function postAmount(v){
+ var msg={type:'myop-donation-buttons-click',amount:v,name:'',description:''};
  var post=function(){if(frame&&frame.contentWindow)frame.contentWindow.postMessage(msg,'*')};
  if(!loadedAt){var t=setInterval(function(){if(loadedAt){clearInterval(t);setTimeout(post,2500)}},200)}
  else{var w=2500-(Date.now()-loadedAt);setTimeout(post,Math.max(0,w))}}
 function pay(v){
- if(HE){ensureFrame();sheet.classList.add('open');postAmount(v)}
+ if(HE){ensureFrame();sheet.classList.add('open');
+  if(v>0)postAmount(v);
+  else{loadedAt=0;frame.src=LINK} /* other amount: fresh secure page, donor enters any sum there */}
  else{location.href=v>0?LINK+'?prefilled_amount='+(v*100):LINK}}
 if(HE){
  document.getElementById('x').onclick=function(){sheet.classList.remove('open')};
